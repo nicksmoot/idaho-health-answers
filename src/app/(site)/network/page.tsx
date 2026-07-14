@@ -102,7 +102,7 @@ export default async function NetworkPage() {
               </div>
               <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#6A6353", margin: "0 0 10px" }}>{e.bio}</p>
               <Link href="/answers" style={{ color: "#16785F", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
-                {e.answered} answers published →
+                {e.answered > 0 ? `${e.answered} answers published →` : "Read the answers →"}
               </Link>
             </div>
           </div>

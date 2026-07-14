@@ -25,7 +25,7 @@ export async function getPublishedArticles(): Promise<ArticleView[]> {
 export async function getTrending(limit = 3): Promise<ArticleView[]> {
   const rows = await prisma.article.findMany({
     where: { status: "published" },
-    orderBy: { helpful: "desc" },
+    orderBy: [{ helpful: "desc" }, { publishedAt: "desc" }],
     take: limit,
   });
   return rows.map(toView);

@@ -41,9 +41,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <span style={{ background: tagBg, color: tagFg, fontSize: 12, fontWeight: 700, padding: "5px 12px", borderRadius: 20 }}>
           {a.topic}
         </span>
-        <span style={{ fontSize: 12.5, color: "#A79F8C" }}>
-          ▲ {a.helpful.toLocaleString()} found this helpful · {a.reads.toLocaleString()} reads
-        </span>
+        {(a.helpful > 0 || a.reads > 0) && (
+          <span style={{ fontSize: 12.5, color: "#A79F8C" }}>
+            {a.helpful > 0 && <>▲ {a.helpful.toLocaleString()} found this helpful</>}
+            {a.helpful > 0 && a.reads > 0 && " · "}
+            {a.reads > 0 && <>{a.reads.toLocaleString()} reads</>}
+          </span>
+        )}
       </div>
 
       <h1

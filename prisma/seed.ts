@@ -7,8 +7,8 @@ const ARTICLES = [
   {
     topic: "Diabetes",
     title: "Why does my blood sugar spike in the morning?",
-    helpful: 312,
-    reads: 4210,
+    helpful: 0,
+    reads: 0,
     expertName: "Dr. Jane Smith",
     expertCredentials: "MD",
     org: "Heritage Health, Coeur d’Alene",
@@ -35,8 +35,8 @@ const ARTICLES = [
   {
     topic: "Mental Health",
     title: "Is it normal to feel anxious all the time?",
-    helpful: 486,
-    reads: 6880,
+    helpful: 0,
+    reads: 0,
     expertName: "Dr. Marcus Bell",
     expertCredentials: "PsyD",
     org: "Terry Reilly Health Services, Boise",
@@ -63,8 +63,8 @@ const ARTICLES = [
   {
     topic: "Heart Health",
     title: "How can I lower my blood pressure without medication?",
-    helpful: 401,
-    reads: 5140,
+    helpful: 0,
+    reads: 0,
     expertName: "Dr. Priya Nair",
     expertCredentials: "MD",
     org: "Heritage Health, Post Falls",
@@ -91,8 +91,8 @@ const ARTICLES = [
   {
     topic: "Nutrition",
     title: "What should I eat for steady energy all day?",
-    helpful: 268,
-    reads: 3620,
+    helpful: 0,
+    reads: 0,
     expertName: "Sarah Klein",
     expertCredentials: "RD",
     org: "Family Health Services, Twin Falls",
@@ -118,8 +118,8 @@ const ARTICLES = [
   {
     topic: "Family Health",
     title: "When is a child’s fever an emergency?",
-    helpful: 533,
-    reads: 7950,
+    helpful: 0,
+    reads: 0,
     expertName: "Dr. Elena Cruz",
     expertCredentials: "MD",
     org: "Heritage Health, Coeur d’Alene",
@@ -146,8 +146,8 @@ const ARTICLES = [
   {
     topic: "Access & Cost",
     title: "How do I find affordable care without insurance?",
-    helpful: 357,
-    reads: 4470,
+    helpful: 0,
+    reads: 0,
     expertName: "Maria Santos",
     expertCredentials: "Community Health Worker",
     org: "Terry Reilly Health Services, Boise",
@@ -174,12 +174,12 @@ const ARTICLES = [
 ];
 
 const EXPERTS = [
-  { name: "Dr. Jane Smith", credentials: "MD, Family Medicine", org: "Heritage Health", market: "Coeur d’Alene", answered: 8, initials: "JS", color: "#16785F", bio: "A family physician in the Coeur d’Alene area for over a decade, focused on diabetes and preventive care." },
-  { name: "Dr. Elena Cruz", credentials: "MD, Pediatrics", org: "Heritage Health", market: "Coeur d’Alene", answered: 6, initials: "EC", color: "#3E86C9", bio: "A pediatrician who loves helping parents feel confident about everyday childhood health questions." },
-  { name: "Dr. Marcus Bell", credentials: "PsyD, Clinical Psychology", org: "Terry Reilly Health Services", market: "Boise", answered: 6, initials: "MB", color: "#7A4FA3", bio: "A clinical psychologist working to make mental health care approachable and stigma-free for Idaho families." },
-  { name: "Dr. Priya Nair", credentials: "MD, Cardiology", org: "Heritage Health", market: "Post Falls", answered: 5, initials: "PN", color: "#0E5444", bio: "A cardiologist serving North Idaho, passionate about heart-disease prevention in rural communities." },
-  { name: "Sarah Klein", credentials: "RD, Registered Dietitian", org: "Family Health Services", market: "Twin Falls", answered: 4, initials: "SK", color: "#EC6B3E", bio: "A registered dietitian who believes good nutrition advice should be simple, affordable, and judgment-free." },
-  { name: "Maria Santos", credentials: "Community Health Worker", org: "Terry Reilly Health Services", market: "Boise", answered: 5, initials: "MS", color: "#2E6DA4", bio: "A community health worker who helps Idahoans find affordable care, enroll in coverage, and navigate the system." },
+  { name: "Dr. Jane Smith", credentials: "MD, Family Medicine", org: "Heritage Health", market: "Coeur d’Alene", answered: 0, initials: "JS", color: "#16785F", bio: "A family physician in the Coeur d’Alene area for over a decade, focused on diabetes and preventive care." },
+  { name: "Dr. Elena Cruz", credentials: "MD, Pediatrics", org: "Heritage Health", market: "Coeur d’Alene", answered: 0, initials: "EC", color: "#3E86C9", bio: "A pediatrician who loves helping parents feel confident about everyday childhood health questions." },
+  { name: "Dr. Marcus Bell", credentials: "PsyD, Clinical Psychology", org: "Terry Reilly Health Services", market: "Boise", answered: 0, initials: "MB", color: "#7A4FA3", bio: "A clinical psychologist working to make mental health care approachable and stigma-free for Idaho families." },
+  { name: "Dr. Priya Nair", credentials: "MD, Cardiology", org: "Heritage Health", market: "Post Falls", answered: 0, initials: "PN", color: "#0E5444", bio: "A cardiologist serving North Idaho, passionate about heart-disease prevention in rural communities." },
+  { name: "Sarah Klein", credentials: "RD, Registered Dietitian", org: "Family Health Services", market: "Twin Falls", answered: 0, initials: "SK", color: "#EC6B3E", bio: "A registered dietitian who believes good nutrition advice should be simple, affordable, and judgment-free." },
+  { name: "Maria Santos", credentials: "Community Health Worker", org: "Terry Reilly Health Services", market: "Boise", answered: 0, initials: "MS", color: "#2E6DA4", bio: "A community health worker who helps Idahoans find affordable care, enroll in coverage, and navigate the system." },
 ];
 
 const CLINICS = [

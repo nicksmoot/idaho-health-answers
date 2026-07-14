@@ -68,14 +68,6 @@ export const STEPS = [
   { n: "3", icon: "📰", bg: "#FCEAE3", title: "Everyone learns", body: "It’s published online and in your community newspaper." },
 ];
 
-/** Homepage stat ribbon. */
-export const HERO_STATS = [
-  { n: "2,400+", label: "Questions answered" },
-  { n: "40+", label: "Idaho clinicians" },
-  { n: "3", label: "Anchor newspapers" },
-  { n: "100%", label: "Free & anonymous" },
-];
-
 /** Newspaper logos shown in the home showcase (marketing display). */
 export const NEWSPAPER_LOGOS = [
   { name: "Idaho Statesman", market: "Boise", logo: "/logos/idaho-statesman.svg" },

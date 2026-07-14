@@ -34,10 +34,12 @@ export default function AnswerCard({ a, helpfulSuffix = "" }: { a: ArticleView; 
         >
           {a.topic}
         </span>
-        <span style={{ fontSize: 12, color: "#A79F8C", display: "flex", alignItems: "center", gap: 5 }}>
-          ▲ {a.helpful.toLocaleString()}
-          {helpfulSuffix}
-        </span>
+        {a.helpful > 0 && (
+          <span style={{ fontSize: 12, color: "#A79F8C", display: "flex", alignItems: "center", gap: 5 }}>
+            ▲ {a.helpful.toLocaleString()}
+            {helpfulSuffix}
+          </span>
+        )}
       </div>
       <div
         className="disp"

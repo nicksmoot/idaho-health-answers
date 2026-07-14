@@ -4,8 +4,9 @@ import HeroAsk from "@/components/HeroAsk";
 import AnswerCard from "@/components/AnswerCard";
 import EmergencyBlock from "@/components/EmergencyBlock";
 import { getTrending, getNewspapers } from "@/lib/queries";
-import { RESOURCE_TOOLS, STEPS, HERO_STATS } from "@/lib/content";
-import { sponsor, sponsorTheme } from "@/lib/sponsor";
+import { prisma } from "@/lib/db";
+import { RESOURCE_TOOLS, STEPS } from "@/lib/content";
+import { sponsor, sponsorSuffix, sponsorTheme } from "@/lib/sponsor";
 
 // Render per-request: home shows live data and must not require a DB at build time.
 export const dynamic = "force-dynamic";
@@ -20,7 +21,21 @@ const eyebrow = (color: string): React.CSSProperties => ({
 });
 
 export default async function HomePage() {
-  const [trending, newspapers] = await Promise.all([getTrending(3), getNewspapers()]);
+  const [trending, newspapers, articleCount, expertCount] = await Promise.all([
+    getTrending(3),
+    getNewspapers(),
+    prisma.article.count({ where: { status: "published" } }),
+    prisma.expert.count(),
+  ]);
+
+  // Live, honest numbers — never a marketing claim the database can't back up.
+  const heroStats = [
+    { n: articleCount.toLocaleString(), label: articleCount === 1 ? "Question answered" : "Questions answered" },
+    { n: expertCount.toLocaleString(), label: expertCount === 1 ? "Idaho clinician" : "Idaho clinicians" },
+    { n: newspapers.length.toLocaleString(), label: newspapers.length === 1 ? "Anchor newspaper" : "Anchor newspapers" },
+    { n: "100%", label: "Free & anonymous" },
+  ];
+  const spotlight = trending[0];
 
   const ctaTrio = [
     { icon: "💬", title: "Residents", body: "Have a health question you’ve wondered about? Ask it anonymously — you might help a neighbor too.", cta: "Ask a question", href: "/ask", bg: "#E7F1EA", bd: "#CDE3D8", btnBg: "#16785F" },
@@ -95,78 +110,80 @@ export default async function HomePage() {
                 style={{ display: "block", width: "100%", height: 300, objectFit: "cover", borderRadius: 16 }}
               />
             </div>
-            {/* floating answer card */}
-            <div
-              style={{
-                position: "absolute",
-                left: -26,
-                bottom: -26,
-                background: "#fff",
-                border: "1px solid #E3D9C5",
-                borderRadius: 16,
-                padding: "14px 16px",
-                boxShadow: "0 16px 40px rgba(20,52,43,.16)",
-                width: 236,
-                transform: "rotate(-2deg)",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
-                <span
-                  style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: "50%",
-                    background: "#16785F",
-                    color: "#fff",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  JS
-                </span>
-                <div style={{ fontSize: 11.5, lineHeight: 1.25 }}>
-                  <div style={{ fontWeight: 700, color: "#15342B" }}>Dr. Jane Smith</div>
-                  <div style={{ color: "#8A8270" }}>
-                    Heritage Health
-                    {sponsor.enabled && (
-                      <span style={{ color: sponsorTheme.accent, fontWeight: 700 }}> &amp; {sponsor.name}</span>
-                    )}
+            {/* floating answer card — spotlights the top real answer from the database */}
+            {spotlight && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: -26,
+                  bottom: -26,
+                  background: "#fff",
+                  border: "1px solid #E3D9C5",
+                  borderRadius: 16,
+                  padding: "14px 16px",
+                  boxShadow: "0 16px 40px rgba(20,52,43,.16)",
+                  width: 236,
+                  transform: "rotate(-2deg)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
+                  <span
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: "50%",
+                      background: spotlight.color,
+                      color: "#fff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {spotlight.initials}
+                  </span>
+                  <div style={{ fontSize: 11.5, lineHeight: 1.25 }}>
+                    <div style={{ fontWeight: 700, color: "#15342B" }}>{spotlight.expertName}</div>
+                    <div style={{ color: "#8A8270" }}>
+                      {spotlight.org.split(",")[0]}
+                      {sponsor.enabled && (
+                        <span style={{ color: sponsorTheme.accent, fontWeight: 700 }}>{sponsorSuffix(spotlight.org)}</span>
+                      )}
+                    </div>
                   </div>
+                  <span style={{ marginLeft: "auto", color: "#16785F", fontSize: 16 }}>✓</span>
                 </div>
-                <span style={{ marginLeft: "auto", color: "#16785F", fontSize: 16 }}>✓</span>
+                <div style={{ fontSize: 12.5, color: "#55503F", lineHeight: 1.4 }}>“{spotlight.title}”</div>
               </div>
-              <div style={{ fontSize: 12.5, color: "#55503F", lineHeight: 1.4 }}>
-                “Morning blood sugar highs are more common than you think — here’s why.”
+            )}
+            {/* floating topic chip — live count, always true */}
+            {articleCount > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  right: -14,
+                  top: -16,
+                  background: "#EC6B3E",
+                  color: "#fff",
+                  borderRadius: 14,
+                  padding: "10px 14px",
+                  boxShadow: "0 12px 30px rgba(236,107,62,.35)",
+                  transform: "rotate(3deg)",
+                  fontWeight: 700,
+                  fontSize: 13,
+                }}
+              >
+                {articleCount.toLocaleString()} answer{articleCount === 1 ? "" : "s"} &amp; counting
               </div>
-            </div>
-            {/* floating topic chip */}
-            <div
-              style={{
-                position: "absolute",
-                right: -14,
-                top: -16,
-                background: "#EC6B3E",
-                color: "#fff",
-                borderRadius: 14,
-                padding: "10px 14px",
-                boxShadow: "0 12px 30px rgba(236,107,62,.35)",
-                transform: "rotate(3deg)",
-                fontWeight: 700,
-                fontSize: 13,
-              }}
-            >
-              2,400+ answers &amp; counting
-            </div>
+            )}
           </div>
         </div>
 
         {/* stat ribbon */}
         <div className="container-x" style={{ position: "relative", paddingBottom: 40 }}>
           <div className="stat-grid" style={{ background: "#15342B", borderRadius: 18, padding: "22px 30px" }}>
-            {HERO_STATS.map((s) => (
+            {heroStats.map((s) => (
               <div key={s.label} style={{ textAlign: "center" }}>
                 <div className="disp" style={{ fontSize: 30, fontWeight: 700, color: "#fff", lineHeight: 1 }}>
                   {s.n}
