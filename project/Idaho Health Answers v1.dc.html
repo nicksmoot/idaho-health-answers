@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:#FAF7EF;font-family:'Public Sans',system-ui,sans-serif;color:#2A2620;-webkit-font-smoothing:antialiased;}
+  ::selection{background:#FAEFC8;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#FAF7EF;">
+
+  <!-- ===== TOP BAR ===== -->
+  <div style="background:#16243F;color:#D9E2F0;font-size:12.5px;letter-spacing:.04em;">
+    <div style="max-width:1120px;margin:0 auto;padding:7px {{ padX }};display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-variant:small-caps;letter-spacing:.12em;color:#9FB2D4;display:{{ topbarLabel }};">A community health column &middot; Idaho</span>
+      <span style="display:flex;gap:18px;align-items:center;">
+        <span style="color:#9FB2D4;">{{ today }}</span>
+        <button onClick="{{ goAdmin }}" style="background:none;border:none;color:#D9E2F0;font-size:12.5px;letter-spacing:.04em;padding:0;text-decoration:underline;text-underline-offset:2px;">Staff sign in</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- ===== MASTHEAD / NAV ===== -->
+  <header style="background:#FAF7EF;border-bottom:2px solid #16243F;">
+    <div style="max-width:1120px;margin:0 auto;padding:18px {{ padX }} 0;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;">
+        <button onClick="{{ goHome }}" style="background:none;border:none;text-align:left;padding:0;">
+          <div style="font-family:'Newsreader',serif;font-weight:600;font-size:{{ logoSize }};line-height:1;color:#16243F;letter-spacing:-.01em;">Idaho Health Answers</div>
+          <div style="font-family:'Public Sans';font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5F8769;margin-top:7px;font-weight:600;">Ask &middot; Trusted answers &middot; Local resources</div>
+        </button>
+        <div style="display:flex;gap:10px;padding-bottom:4px;">
+          <button onClick="{{ goAsk }}" style="background:#2C6BB3;color:#fff;border:none;padding:11px 18px;border-radius:3px;font-weight:600;font-size:14px;">Ask a Question</button>
+        </div>
+      </div>
+      <nav style="display:flex;gap:2px;margin-top:16px;border-top:1px solid #E4DDD0;overflow-x:auto;">
+        <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="6">
+          <button onClick="{{ nav.go }}" style="background:{{ nav.bg }};border:none;border-top:3px solid {{ nav.bar }};color:{{ nav.color }};padding:12px 16px;font-size:14px;font-weight:600;letter-spacing:.01em;white-space:nowrap;flex:none;">{{ nav.label }}</button>
+        </sc-for>
+      </nav>
+    </div>
+  </header>
+
+  <main style="flex:1;">
+
+    <!-- ============ HOME ============ -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <!-- Lead -->
+      <section style="max-width:1120px;margin:0 auto;padding:{{ heroPad }};display:grid;grid-template-columns:{{ heroCols }};gap:48px;align-items:start;">
+        <div>
+          <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:16px;">This week&rsquo;s lead answer</div>
+          <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:{{ heroH1 }};line-height:1.06;color:#16243F;margin:0 0 18px;letter-spacing:-.015em;text-wrap:balance;">Ask a health question. Get a trusted answer.</h1>
+          <p style="font-size:18px;line-height:1.6;color:#4A453B;margin:0 0 26px;max-width:34em;">Idaho Health Answers connects residents with doctors, clinicians, and local health experts &mdash; published online and in your community newspaper.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button onClick="{{ goAsk }}" style="background:#2C6BB3;color:#fff;border:none;padding:14px 24px;border-radius:3px;font-weight:600;font-size:15.5px;">Ask a Question</button>
+            <button onClick="{{ goAnswers }}" style="background:none;color:#16243F;border:1px solid #C9C0AE;padding:14px 24px;border-radius:3px;font-weight:600;font-size:15.5px;">Read Recent Answers</button>
+          </div>
+          <div style="margin-top:28px;display:flex;align-items:center;gap:10px;color:#7A7263;font-size:13px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:#5F8769;display:inline-block;"></span>
+            Submit anonymously &middot; Free &middot; Reviewed weekly by local clinicians
+          </div>
+        </div>
+        <!-- Featured story card -->
+        <button onClick="{{ openFeatured }}" style="text-align:left;background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:0;overflow:hidden;box-shadow:0 1px 2px rgba(22,36,63,.05);">
+          <div style="height:150px;background:linear-gradient(135deg,#27406B,#3E6FA8);position:relative;display:flex;align-items:flex-end;padding:16px;">
+            <span style="background:#FAEFC8;color:#6A5410;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:2px;">{{ featured.topic }}</span>
+          </div>
+          <div style="padding:18px 20px 22px;">
+            <div style="font-family:'Newsreader',serif;font-size:22px;line-height:1.18;color:#16243F;font-weight:600;margin-bottom:10px;">{{ featured.title }}</div>
+            <p style="font-size:14px;line-height:1.55;color:#5C564B;margin:0 0 14px;">{{ featured.excerpt }}</p>
+            <div style="font-size:12.5px;color:#7A7263;border-top:1px solid #EEE7DA;padding-top:12px;">Answered by <span style="color:#16243F;font-weight:600;">{{ featured.expert }}</span><br>Published in {{ featured.paper }} &middot; {{ featured.date }}</div>
+            <div style="margin-top:14px;color:#2C6BB3;font-weight:600;font-size:13.5px;">Read full answer &rarr;</div>
+          </div>
+        </button>
+      </section>
+
+      <!-- Trust strip -->
+      <section style="border-top:1px solid #E4DDD0;border-bottom:1px solid #E4DDD0;background:#F4EFE3;">
+        <div style="max-width:1120px;margin:0 auto;padding:18px {{ padX }};display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+          <span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8A8275;font-weight:700;">In partnership with</span>
+          <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;">
+            <sc-for list="{{ partners }}" as="p" hint-placeholder-count="6">
+              <span style="font-family:'Newsreader',serif;font-size:16px;color:#3C3933;font-weight:500;letter-spacing:.01em;opacity:.82;">{{ p }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section style="max-width:1120px;margin:0 auto;padding:48px {{ padX }};">
+        <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:26px;">
+          <h2 style="font-family:'Newsreader',serif;font-size:28px;color:#16243F;margin:0;font-weight:600;">How it works</h2>
+          <div style="flex:1;height:1px;background:#E4DDD0;"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:{{ col3 }};gap:28px;">
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+            <div style="border-top:3px solid #2C6BB3;padding-top:16px;">
+              <div style="font-family:'Newsreader',serif;font-size:36px;color:#C9C0AE;font-weight:500;line-height:1;margin-bottom:10px;">{{ s.n }}</div>
+              <div style="font-size:17px;font-weight:700;color:#16243F;margin-bottom:7px;">{{ s.title }}</div>
+              <p style="font-size:14.5px;line-height:1.55;color:#5C564B;margin:0;">{{ s.body }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <!-- Topic index -->
+      <section style="background:#F4EFE3;border-top:1px solid #E4DDD0;border-bottom:1px solid #E4DDD0;">
+        <div style="max-width:1120px;margin:0 auto;padding:42px {{ padX }};">
+          <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:22px;">
+            <h2 style="font-family:'Newsreader',serif;font-size:28px;color:#16243F;margin:0;font-weight:600;">Browse by topic</h2>
+            <div style="flex:1;height:1px;background:#DDD4C2;"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:{{ topicCols }};gap:12px;">
+            <sc-for list="{{ topicCards }}" as="t" hint-placeholder-count="10">
+              <button onClick="{{ t.go }}" style="background:#fff;border:1px solid #E4DDD0;border-radius:3px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:96px;justify-content:space-between;">
+                <span style="font-size:20px;">{{ t.icon }}</span>
+                <span style="font-size:14px;font-weight:600;color:#16243F;line-height:1.2;">{{ t.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <!-- Emergency -->
+      <section style="max-width:1120px;margin:0 auto;padding:36px {{ padX }};">
+        <div style="background:#FBEAE6;border:1px solid #E8C3BA;border-left:4px solid #B23A3A;border-radius:4px;padding:22px 24px;display:flex;gap:18px;align-items:flex-start;">
+          <span style="font-size:24px;line-height:1;">&#9888;</span>
+          <div>
+            <div style="font-weight:700;color:#8E2C2C;font-size:15px;margin-bottom:6px;">This is not an emergency service.</div>
+            <p style="margin:0;font-size:14.5px;line-height:1.6;color:#5C4A48;">If you are experiencing chest pain, trouble breathing, signs of stroke, severe bleeding, suicidal thoughts, or another emergency, call <strong>911</strong> or go to the nearest emergency room. For mental health crises, call or text <strong>988</strong>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section style="max-width:1120px;margin:0 auto;padding:8px {{ padX }} 56px;">
+        <div style="background:#16243F;border-radius:5px;padding:{{ ctaPad }};text-align:center;color:#EAF0FA;">
+          <h2 style="font-family:'Newsreader',serif;font-size:{{ ctaH1 }};font-weight:600;margin:0 0 12px;color:#fff;text-wrap:balance;">Have a question you&rsquo;ve been afraid to ask?</h2>
+          <p style="font-size:16px;color:#A9BBDB;margin:0 0 26px;">Submit it anonymously. A local clinician may answer it for your whole community.</p>
+          <button onClick="{{ goAsk }}" style="background:#5F8769;color:#fff;border:none;padding:15px 30px;border-radius:3px;font-weight:700;font-size:16px;">Ask a Question</button>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- ============ ANSWERS LIBRARY ============ -->
+    <sc-if value="{{ isAnswers }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1120px;margin:0 auto;padding:36px {{ padX }} 56px;">
+      <div style="margin-bottom:26px;">
+        <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">The archive</div>
+        <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:38px;color:#16243F;margin:0 0 6px;">Read trusted answers</h1>
+        <p style="font-size:16px;color:#5C564B;margin:0;">Real questions from Idaho residents, answered by local clinicians.</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:240px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D8CFBD;border-radius:3px;padding:0 14px;">
+          <span style="color:#9A917F;font-size:16px;">&#9906;</span>
+          <input value="{{ search }}" onInput="{{ onSearch }}" placeholder="Search health answers&hellip;" style="flex:1;border:none;outline:none;background:none;padding:12px 0;font-size:15px;color:#2A2620;">
+        </div>
+        <div style="font-size:13px;color:#7A7263;">{{ answersCount }} answers published</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;border-bottom:1px solid #E4DDD0;padding-bottom:20px;">
+        <sc-for list="{{ topicFilterList }}" as="t" hint-placeholder-count="8">
+          <button onClick="{{ t.click }}" style="background:{{ t.bg }};border:1px solid {{ t.bd }};color:{{ t.color }};padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;">{{ t.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:{{ col2 }};gap:20px;">
+        <sc-for list="{{ filteredArticles }}" as="a" hint-placeholder-count="6">
+          <button onClick="{{ a.open }}" style="text-align:left;background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(22,36,63,.04);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="background:#EAF1EA;color:#3C6B49;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:2px;">{{ a.topic }}</span>
+              <span style="font-size:12px;color:#9A917F;">{{ a.reads }} reads</span>
+            </div>
+            <div style="font-family:'Newsreader',serif;font-size:21px;line-height:1.18;color:#16243F;font-weight:600;">{{ a.title }}</div>
+            <p style="font-size:14px;line-height:1.55;color:#5C564B;margin:0;">{{ a.excerpt }}</p>
+            <div style="border-top:1px solid #EEE7DA;padding-top:12px;font-size:12.5px;color:#7A7263;display:flex;justify-content:space-between;align-items:center;">
+              <span>{{ a.expert }} &middot; {{ a.paper }}</span>
+              <span style="color:#2C6BB3;font-weight:600;">Read &rarr;</span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ARTICLE ============ -->
+    <sc-if value="{{ isArticle }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:760px;margin:0 auto;padding:32px {{ padX }} 56px;">
+      <button onClick="{{ goAnswers }}" style="background:none;border:none;color:#2C6BB3;font-weight:600;font-size:13.5px;padding:0;margin-bottom:24px;">&larr; All answers</button>
+      <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:14px;">{{ A.topic }}</div>
+      <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:{{ artH1 }};line-height:1.1;color:#16243F;margin:0 0 18px;letter-spacing:-.01em;text-wrap:balance;">{{ A.title }}</h1>
+      <div style="font-size:13.5px;color:#7A7263;border-bottom:1px solid #E4DDD0;padding-bottom:20px;margin-bottom:28px;">Answered by <strong style="color:#16243F;">{{ A.expert }}</strong>, {{ A.org }} &middot; Published in {{ A.paper }}, {{ A.date }}</div>
+
+      <div style="background:#F4EFE3;border-left:3px solid #5F8769;border-radius:0 4px 4px 0;padding:18px 22px;margin-bottom:28px;">
+        <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">The question</div>
+        <p style="margin:0;font-family:'Newsreader',serif;font-style:italic;font-size:19px;line-height:1.5;color:#3C3933;">&ldquo;{{ A.question }}&rdquo;</p>
+      </div>
+
+      <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#2C6BB3;font-weight:700;margin-bottom:8px;">The short answer</div>
+      <p style="font-size:19px;line-height:1.6;color:#2A2620;margin:0 0 30px;font-weight:500;">{{ A.short }}</p>
+
+      <div style="font-family:'Newsreader',serif;font-size:22px;color:#16243F;font-weight:600;margin:0 0 14px;">What you can do next</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
+        <sc-for list="{{ A.nextList }}" as="n" hint-placeholder-count="4">
+          <div style="display:flex;gap:14px;align-items:flex-start;">
+            <span style="flex:none;width:26px;height:26px;border-radius:50%;background:#2C6BB3;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ n.n }}</span>
+            <p style="margin:1px 0 0;font-size:16px;line-height:1.55;color:#3C3933;">{{ n.t }}</p>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background:#FBEAE6;border:1px solid #E8C3BA;border-left:4px solid #B23A3A;border-radius:4px;padding:18px 20px;margin-bottom:30px;">
+        <div style="font-weight:700;color:#8E2C2C;font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span>&#9888;</span> When to seek urgent care</div>
+        <p style="margin:0;font-size:14.5px;line-height:1.6;color:#5C4A48;">{{ A.urgent }}</p>
+      </div>
+
+      <div style="background:#16243F;border-radius:5px;padding:22px 24px;margin-bottom:30px;color:#D9E2F0;">
+        <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9FB2D4;font-weight:700;margin-bottom:8px;">Resources from CareSource</div>
+        <p style="margin:0 0 12px;font-size:14.5px;line-height:1.6;color:#C5D2E8;">CareSource members can reach a care coordinator for help finding providers, transportation, and condition-specific support.</p>
+        <span style="display:inline-block;color:#fff;font-weight:600;font-size:13.5px;border-bottom:1px solid #5F8769;padding-bottom:2px;">CareSource Member Support &middot; (833) 230-2099</span>
+      </div>
+
+      <div style="border-top:1px solid #E4DDD0;border-bottom:1px solid #E4DDD0;padding:18px 0;margin-bottom:30px;font-size:13px;line-height:1.6;color:#7A7263;">
+        This answer is general health education and not personal medical advice. It does not replace your doctor. If your situation is urgent, call 911 or contact a provider.
+      </div>
+
+      <div style="font-family:'Newsreader',serif;font-size:22px;color:#16243F;font-weight:600;margin:0 0 16px;">Related answers</div>
+      <div style="display:grid;grid-template-columns:{{ col2 }};gap:16px;margin-bottom:36px;">
+        <sc-for list="{{ A.related }}" as="r" hint-placeholder-count="2">
+          <button onClick="{{ r.open }}" style="text-align:left;background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:16px 18px;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5F8769;">{{ r.topic }}</span>
+            <div style="font-family:'Newsreader',serif;font-size:17px;line-height:1.2;color:#16243F;font-weight:600;margin-top:6px;">{{ r.title }}</div>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="background:#F4EFE3;border:1px solid #E4DDD0;border-radius:5px;padding:28px;text-align:center;">
+        <div style="font-family:'Newsreader',serif;font-size:24px;color:#16243F;font-weight:600;margin-bottom:6px;">Have a question of your own?</div>
+        <p style="font-size:14.5px;color:#5C564B;margin:0 0 18px;">Submit it anonymously &mdash; it might be next week&rsquo;s answer.</p>
+        <button onClick="{{ goAsk }}" style="background:#2C6BB3;color:#fff;border:none;padding:13px 26px;border-radius:3px;font-weight:600;font-size:15px;">Ask a Question</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ASK ============ -->
+    <sc-if value="{{ isAsk }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:920px;margin:0 auto;padding:28px {{ padX }} 56px;display:grid;grid-template-columns:{{ askCols }};gap:32px;align-items:start;">
+      <div>
+        <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">Confidential &middot; Free</div>
+        <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:38px;color:#16243F;margin:0 0 10px;line-height:1.08;">Ask a health question</h1>
+        <p style="font-size:16px;line-height:1.6;color:#5C564B;margin:0 0 28px;">Take a breath. There are no silly questions here. Share as much or as little as you like &mdash; you can stay completely anonymous.</p>
+
+        <label style="display:block;font-weight:700;font-size:14px;color:#16243F;margin-bottom:8px;">Your question <span style="color:#B23A3A;">*</span></label>
+        <textarea onInput="{{ onAskQ }}" placeholder="For example: Why do I feel dizzy when I stand up too fast?" rows="4" style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:14px;font-size:15.5px;line-height:1.5;resize:vertical;outline:none;background:#fff;color:#2A2620;margin-bottom:22px;"></textarea>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;">
+          <div>
+            <label style="display:block;font-weight:700;font-size:14px;color:#16243F;margin-bottom:8px;">Topic</label>
+            <select onChange="{{ onAskTopic }}" style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:12px;font-size:15px;background:#fff;color:#2A2620;outline:none;">
+              <option value="">Choose a topic&hellip;</option>
+              <sc-for list="{{ askTopics }}" as="t" hint-placeholder-count="6"><option value="{{ t }}">{{ t }}</option></sc-for>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-weight:700;font-size:14px;color:#16243F;margin-bottom:8px;">ZIP code <span style="font-weight:400;color:#9A917F;">(optional)</span></label>
+            <input onInput="{{ onAskZip }}" placeholder="e.g. 83814" maxlength="5" style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:12px;font-size:15px;background:#fff;color:#2A2620;outline:none;">
+          </div>
+        </div>
+
+        <div style="background:#F4EFE3;border:1px solid #E4DDD0;border-radius:4px;padding:18px 20px;margin-bottom:22px;">
+          <div style="font-weight:700;font-size:14px;color:#16243F;margin-bottom:12px;">Is this question urgent?</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <sc-for list="{{ urgencyOptions }}" as="u" hint-placeholder-count="3">
+              <button onClick="{{ u.click }}" style="background:{{ u.bg }};border:1px solid {{ u.bd }};color:{{ u.color }};padding:9px 18px;border-radius:3px;font-weight:600;font-size:14px;">{{ u.label }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ askUrgent }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:14px;background:#FBEAE6;border:1px solid #E8C3BA;border-left:4px solid #B23A3A;border-radius:4px;padding:14px 16px;">
+              <p style="margin:0;font-size:14px;line-height:1.55;color:#5C4A48;"><strong style="color:#8E2C2C;">Please don&rsquo;t wait for a reply from us.</strong> Call 911, go to urgent care, or contact your healthcare provider now. You can still submit your question below so we can learn from it.</p>
+            </div>
+          </sc-if>
+        </div>
+
+        <button onClick="{{ toggleAnon }}" style="width:100%;text-align:left;background:#fff;border:1px solid {{ anonBd }};border-radius:4px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;">
+          <span style="flex:none;width:22px;height:22px;border-radius:4px;border:2px solid {{ anonBd }};background:{{ anonBg }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;">{{ anonCheck }}</span>
+          <span><span style="font-weight:700;font-size:14.5px;color:#16243F;display:block;">Submit anonymously</span><span style="font-size:13px;color:#7A7263;">We won&rsquo;t ask for your name or contact details.</span></span>
+        </button>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px;">
+          <button onClick="{{ toggleUnderstand }}" style="text-align:left;background:none;border:none;padding:0;display:flex;align-items:flex-start;gap:11px;">
+            <span style="flex:none;width:20px;height:20px;border-radius:4px;border:2px solid {{ undBd }};background:{{ undBg }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;margin-top:1px;">{{ undCheck }}</span>
+            <span style="font-size:13.5px;line-height:1.5;color:#3C3933;">I understand this is for general health education and not personal medical diagnosis.</span>
+          </button>
+          <button onClick="{{ toggleConsent }}" style="text-align:left;background:none;border:none;padding:0;display:flex;align-items:flex-start;gap:11px;">
+            <span style="flex:none;width:20px;height:20px;border-radius:4px;border:2px solid {{ conBd }};background:{{ conBg }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;margin-top:1px;">{{ conCheck }}</span>
+            <span style="font-size:13.5px;line-height:1.5;color:#3C3933;">I consent to my question being reviewed and possibly published anonymously to help others.</span>
+          </button>
+        </div>
+
+        <sc-if value="{{ askErrorShow }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBEAE6;border:1px solid #E8C3BA;border-radius:4px;padding:11px 14px;margin-bottom:16px;font-size:13.5px;color:#8E2C2C;font-weight:600;">{{ askError }}</div>
+        </sc-if>
+
+        <button onClick="{{ submitAsk }}" style="background:#2C6BB3;color:#fff;border:none;padding:15px 28px;border-radius:3px;font-weight:700;font-size:16px;width:100%;">Submit my question</button>
+      </div>
+
+      <!-- side rail -->
+      <aside style="position:{{ asidePos }};top:24px;display:flex;flex-direction:column;gap:18px;">
+        <div style="background:#FBEAE6;border:1px solid #E8C3BA;border-left:4px solid #B23A3A;border-radius:4px;padding:16px 18px;">
+          <div style="font-weight:700;color:#8E2C2C;font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px;"><span>&#9888;</span> If this is an emergency</div>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#5C4A48;">This service does not provide emergency care or diagnosis. For chest pain, trouble breathing, stroke signs, or suicidal thoughts, call <strong>911</strong> or <strong>988</strong>.</p>
+        </div>
+        <div style="background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:16px 18px;">
+          <div style="font-weight:700;font-size:13.5px;color:#16243F;margin-bottom:10px;">What happens next</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5;color:#5C564B;">
+            <div>&#9312;&nbsp; We review questions every week.</div>
+            <div>&#9313;&nbsp; A local clinician may answer yours.</div>
+            <div>&#9314;&nbsp; The answer is published for everyone.</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#9A917F;line-height:1.55;">Your privacy matters. Anonymous questions are never linked to you. Not every question can be answered directly.</div>
+      </aside>
+    </div>
+    </sc-if>
+
+    <!-- ============ CONFIRMATION ============ -->
+    <sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:620px;margin:0 auto;padding:72px {{ padX }} 90px;text-align:center;">
+      <div style="width:70px;height:70px;border-radius:50%;background:#EAF1EA;border:2px solid #5F8769;display:flex;align-items:center;justify-content:center;margin:0 auto 26px;font-size:32px;color:#3C6B49;">&#10003;</div>
+      <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:36px;color:#16243F;margin:0 0 14px;">Thank you. Your question has been received.</h1>
+      <p style="font-size:16.5px;line-height:1.65;color:#5C564B;margin:0 0 32px;">We review questions weekly. Not every question can be answered directly, but common and important questions may be selected for a future article &mdash; helping you and your neighbors alike.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button onClick="{{ goAnswers }}" style="background:#2C6BB3;color:#fff;border:none;padding:14px 26px;border-radius:3px;font-weight:600;font-size:15px;">Read Recent Answers</button>
+        <button onClick="{{ resetAsk }}" style="background:none;color:#16243F;border:1px solid #C9C0AE;padding:14px 26px;border-radius:3px;font-weight:600;font-size:15px;">Ask another question</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ RESOURCES ============ -->
+    <sc-if value="{{ isResources }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1120px;margin:0 auto;padding:36px {{ padX }} 56px;">
+      <div style="margin-bottom:24px;">
+        <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">Next-step support</div>
+        <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:38px;color:#16243F;margin:0 0 6px;">Find local resources</h1>
+        <p style="font-size:16px;color:#5C564B;margin:0;">Clinics, crisis lines, and assistance programs across Idaho &mdash; many low-cost or free.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #E4DDD0;border-radius:5px;padding:18px 20px;margin-bottom:26px;display:grid;grid-template-columns:{{ resSearchCols }};gap:14px;align-items:end;">
+        <div><label style="display:block;font-size:12px;font-weight:700;color:#16243F;margin-bottom:6px;">ZIP code</label><input placeholder="e.g. 83814" style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:10px;font-size:14px;outline:none;background:#FAF7EF;"></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:#16243F;margin-bottom:6px;">Service type</label><select style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:10px;font-size:14px;background:#FAF7EF;"><option>All services</option><sc-for list="{{ resourceCats }}" as="c" hint-placeholder-count="6"><option>{{ c }}</option></sc-for></select></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:#16243F;margin-bottom:6px;">Insurance</label><select style="width:100%;border:1px solid #D8CFBD;border-radius:4px;padding:10px;font-size:14px;background:#FAF7EF;"><option>Any</option><option>Medicaid</option><option>Uninsured</option><option>CareSource</option></select></div>
+        <button style="background:#2C6BB3;color:#fff;border:none;padding:11px 22px;border-radius:4px;font-weight:600;font-size:14px;">Search</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <sc-for list="{{ resources }}" as="r" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:20px 22px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
+              <div style="font-family:'Newsreader',serif;font-size:20px;color:#16243F;font-weight:600;line-height:1.15;">{{ r.name }}</div>
+              <sc-if value="{{ r.cs }}" hint-placeholder-val="{{ false }}"><span style="flex:none;background:#16243F;color:#9FB2D4;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:2px;">CareSource</span></sc-if>
+            </div>
+            <div style="font-size:12.5px;color:#5F8769;font-weight:600;margin-bottom:14px;">{{ r.cat }}</div>
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;color:#5C564B;line-height:1.4;">
+              <span style="color:#9A917F;">Location</span><span>{{ r.city }}</span>
+              <span style="color:#9A917F;">Phone</span><span style="color:#16243F;font-weight:600;">{{ r.phone }}</span>
+              <span style="color:#9A917F;">Hours</span><span>{{ r.hours }}</span>
+              <span style="color:#9A917F;">Cost</span><span>{{ r.cost }}</span>
+              <span style="color:#9A917F;">Accepts</span><span>{{ r.ins }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ EXPERTS ============ -->
+    <sc-if value="{{ isExperts }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1120px;margin:0 auto;padding:36px {{ padX }} 56px;">
+      <div style="margin-bottom:30px;">
+        <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">Real Idaho clinicians</div>
+        <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:38px;color:#16243F;margin:0 0 6px;">Meet the experts</h1>
+        <p style="font-size:16px;color:#5C564B;margin:0;">The doctors, nurses, and specialists who answer your questions &mdash; from your own communities.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <sc-for list="{{ experts }}" as="e" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:24px;display:flex;gap:18px;">
+            <div style="flex:none;width:64px;height:64px;border-radius:50%;background:{{ e.color }};color:#fff;font-family:'Newsreader',serif;font-size:24px;font-weight:600;display:flex;align-items:center;justify-content:center;">{{ e.init }}</div>
+            <div style="flex:1;">
+              <div style="font-family:'Newsreader',serif;font-size:21px;color:#16243F;font-weight:600;">{{ e.name }}</div>
+              <div style="font-size:13px;color:#5F8769;font-weight:600;margin-bottom:2px;">{{ e.cred }}</div>
+              <div style="font-size:13px;color:#7A7263;margin-bottom:12px;">{{ e.org }} &middot; {{ e.market }}</div>
+              <p style="font-size:13.5px;line-height:1.55;color:#5C564B;margin:0 0 12px;">{{ e.bio }}</p>
+              <button onClick="{{ e.go }}" style="background:none;border:none;color:#2C6BB3;font-weight:600;font-size:13px;padding:0;">{{ e.answered }} answers published &rarr;</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ PARTNERS ============ -->
+    <sc-if value="{{ isPartners }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:1120px;margin:0 auto;padding:36px {{ padX }} 56px;">
+      <div style="margin-bottom:30px;max-width:38em;">
+        <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:8px;">Partner with us</div>
+        <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:38px;color:#16243F;margin:0 0 8px;line-height:1.1;">It takes a community to answer a community&rsquo;s questions.</h1>
+        <p style="font-size:16px;color:#5C564B;margin:0;">Idaho Health Answers is built by newspapers, clinicians, and sponsors working together &mdash; each with a simple, well-defined role.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:{{ partnerCols }};gap:20px;">
+        <sc-for list="{{ partnerTiles }}" as="p" hint-placeholder-count="3">
+          <div style="background:#fff;border:1px solid #E4DDD0;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;">
+            <div style="height:6px;background:{{ p.color }};"></div>
+            <div style="padding:24px;display:flex;flex-direction:column;flex:1;">
+              <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:{{ p.color }};font-weight:700;margin-bottom:10px;">{{ p.tag }}</div>
+              <div style="font-family:'Newsreader',serif;font-size:21px;line-height:1.2;color:#16243F;font-weight:600;margin-bottom:16px;">{{ p.title }}</div>
+              <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px;flex:1;">
+                <sc-for list="{{ p.points }}" as="pt" hint-placeholder-count="4">
+                  <div style="display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#4A453B;"><span style="color:#5F8769;font-weight:700;">&#10003;</span><span>{{ pt }}</span></div>
+                </sc-for>
+              </div>
+              <button style="background:#16243F;color:#fff;border:none;padding:12px;border-radius:3px;font-weight:600;font-size:14px;">{{ p.cta }}</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ABOUT ============ -->
+    <sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:720px;margin:0 auto;padding:48px {{ padX }} 64px;">
+      <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F8769;font-weight:700;margin-bottom:10px;">About the program</div>
+      <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:40px;color:#16243F;margin:0 0 20px;line-height:1.1;">A health column for the whole state, written by the people who care for it.</h1>
+      <p style="font-size:17px;line-height:1.7;color:#3C3933;margin:0 0 18px;">Idaho Health Answers is a public health question-and-answer program operated by Innovation Collective, in partnership with CareSource, local clinics and hospitals, Idaho clinicians, and community newspapers.</p>
+      <p style="font-size:17px;line-height:1.7;color:#3C3933;margin:0 0 32px;">Residents ask questions &mdash; anonymously, for free. Local experts answer in plain language. Those answers are published online and in newspapers across Idaho, so one good question can help an entire community.</p>
+      <div style="display:grid;grid-template-columns:{{ aboutCols }};gap:16px;margin-bottom:32px;">
+        <sc-for list="{{ aboutRoles }}" as="r" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid #E4DDD0;border-radius:4px;padding:18px 20px;">
+            <div style="font-weight:700;font-size:14px;color:{{ r.color }};margin-bottom:5px;">{{ r.who }}</div>
+            <div style="font-size:13.5px;line-height:1.5;color:#5C564B;">{{ r.does }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#FAEFC8;border:1px solid #E9D89A;border-radius:4px;padding:18px 20px;font-size:14px;line-height:1.6;color:#6A5410;">
+        <strong>A note on what this is &mdash; and isn&rsquo;t.</strong> This program offers general health education. It is not medical diagnosis and does not replace your doctor. In an emergency, always call 911 or 988.
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ADMIN ============ -->
+    <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+    <div style="background:#EEF0F4;min-height:78vh;">
+    <div style="max-width:1120px;margin:0 auto;padding:28px {{ padX }} 56px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8A8275;font-weight:700;margin-bottom:4px;">Innovation Collective &middot; Staff workspace</div>
+          <h1 style="font-family:'Newsreader',serif;font-weight:600;font-size:30px;color:#16243F;margin:0;">Question inbox &amp; workflow</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C564B;"><span style="width:9px;height:9px;border-radius:50%;background:#5F8769;"></span>Week of June 15 &middot; Editor view</div>
+      </div>
+      <p style="font-size:13.5px;color:#7A7263;margin:0 0 22px;max-width:50em;">The operating system behind the column: every submission becomes a tracked record that moves from intake through expert response, CareSource review, and publication.</p>
+
+      <div style="display:grid;grid-template-columns:{{ adminStatCols }};gap:12px;margin-bottom:24px;">
+        <sc-for list="{{ adminStats }}" as="s" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid #E2E5EC;border-radius:5px;padding:14px 16px;border-top:3px solid {{ s.c }};">
+            <div style="font-family:'Newsreader',serif;font-size:30px;font-weight:600;color:#16243F;line-height:1;">{{ s.n }}</div>
+            <div style="font-size:11.5px;color:#6E6A62;margin-top:6px;line-height:1.3;">{{ s.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:{{ adminMainCols }};gap:18px;align-items:start;">
+        <!-- inbox table -->
+        <div style="background:#fff;border:1px solid #E2E5EC;border-radius:6px;overflow:hidden;">
+          <div style="padding:14px 18px;border-bottom:1px solid #EDEFF3;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:14px;color:#16243F;">Incoming questions</span>
+            <span style="font-size:12px;color:#9A917F;">8 of 47</span>
+          </div>
+          <div style="display:flex;flex-direction:column;">
+            <sc-for list="{{ inbox }}" as="r" hint-placeholder-count="6">
+              <button onClick="{{ r.pick }}" style="text-align:left;background:{{ r.rowBg }};border:none;border-bottom:1px solid #F0F1F4;border-left:3px solid {{ r.rowBar }};padding:13px 16px;display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <span style="font-size:11.5px;font-weight:700;color:#8A8275;letter-spacing:.03em;">{{ r.id }} &middot; {{ r.date }}</span>
+                  <span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:{{ r.statusBg }};color:{{ r.statusFg }};">{{ r.status }}</span>
+                </div>
+                <div style="font-size:14px;line-height:1.35;color:#2A2620;font-weight:500;">{{ r.q }}</div>
+                <div style="display:flex;gap:8px;align-items:center;font-size:11.5px;color:#7A7263;">
+                  <span style="background:#EEF0F4;padding:2px 7px;border-radius:3px;">{{ r.cat }}</span>
+                  <span>{{ r.city }} &middot; {{ r.zip }}</span>
+                  <sc-if value="{{ r.anon }}" hint-placeholder-val="{{ false }}"><span style="color:#9A917F;">&middot; anonymous</span></sc-if>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- detail panel -->
+        <div style="background:#fff;border:1px solid #E2E5EC;border-radius:6px;position:{{ asidePos }};top:24px;">
+          <div style="padding:16px 20px;border-bottom:1px solid #EDEFF3;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:13px;color:#8A8275;letter-spacing:.03em;">{{ inboxSel.id }}</span>
+            <span style="font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:{{ inboxSel.statusBg }};color:{{ inboxSel.statusFg }};">{{ inboxSel.status }}</span>
+          </div>
+          <div style="padding:20px;">
+            <div style="font-family:'Newsreader',serif;font-size:19px;line-height:1.35;color:#16243F;font-weight:600;margin-bottom:16px;">&ldquo;{{ inboxSel.q }}&rdquo;</div>
+            <sc-if value="{{ inboxSelUrgentFlag }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#FBEAE6;border:1px solid #E8C3BA;border-radius:4px;padding:10px 12px;margin-bottom:16px;font-size:12.5px;color:#8E2C2C;font-weight:600;display:flex;gap:8px;align-items:center;"><span>&#9888;</span> Urgency flag: requires emergency disclaimer before any response.</div>
+            </sc-if>
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:13px;color:#5C564B;margin-bottom:20px;">
+              <span style="color:#9A917F;">Category</span><span style="color:#16243F;font-weight:500;">{{ inboxSel.cat }}</span>
+              <span style="color:#9A917F;">Market</span><span style="color:#16243F;font-weight:500;">{{ inboxSel.market }}</span>
+              <span style="color:#9A917F;">Location</span><span>{{ inboxSel.city }} &middot; {{ inboxSel.zip }}</span>
+              <span style="color:#9A917F;">Urgency</span><span>{{ inboxSel.urgency }}</span>
+              <span style="color:#9A917F;">Assigned</span><span>{{ inboxSel.expert }}</span>
+            </div>
+            <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A917F;font-weight:700;margin-bottom:10px;">Move to</div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;">
+              <span style="background:#5F8769;color:#fff;font-size:12px;font-weight:600;padding:7px 13px;border-radius:3px;">Send to CareSource</span>
+              <span style="background:#EEF0F4;color:#3C3933;font-size:12px;font-weight:600;padding:7px 13px;border-radius:3px;">Assign expert</span>
+              <span style="background:#EEF0F4;color:#3C3933;font-size:12px;font-weight:600;padding:7px 13px;border-radius:3px;">Move to draft</span>
+              <span style="background:#EEF0F4;color:#B23A3A;font-size:12px;font-weight:600;padding:7px 13px;border-radius:3px;">Flag urgent</span>
+            </div>
+            <div style="border-top:1px solid #EDEFF3;padding-top:14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A917F;font-weight:700;margin-bottom:10px;">Workflow</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <sc-for list="{{ adminQueue }}" as="q" hint-placeholder-count="6"><span style="font-size:10.5px;color:#8A8275;background:#F4F5F8;padding:4px 8px;border-radius:3px;">{{ q }}</span></sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    </sc-if>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer style="background:#11192C;color:#9FB0CC;border-top:3px solid #5F8769;">
+    <div style="max-width:1120px;margin:0 auto;padding:36px {{ padX }};display:grid;grid-template-columns:{{ footerCols }};gap:28px;">
+      <div>
+        <div style="font-family:'Newsreader',serif;font-size:22px;color:#fff;font-weight:600;margin-bottom:10px;">Idaho Health Answers</div>
+        <p style="font-size:13px;line-height:1.6;margin:0;max-width:30em;color:#8597B7;">General health education for Idaho residents &mdash; not medical diagnosis and not a replacement for your doctor. Not every submitted question can be answered.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6E80A2;font-weight:700;margin-bottom:12px;">Visit</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;">
+          <button onClick="{{ goAsk }}" style="background:none;border:none;color:#B9C7DF;text-align:left;padding:0;">Ask a Question</button>
+          <button onClick="{{ goAnswers }}" style="background:none;border:none;color:#B9C7DF;text-align:left;padding:0;">Read Answers</button>
+          <button onClick="{{ goResources }}" style="background:none;border:none;color:#B9C7DF;text-align:left;padding:0;">Find Resources</button>
+          <button onClick="{{ goExperts }}" style="background:none;border:none;color:#B9C7DF;text-align:left;padding:0;">Meet the Experts</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6E80A2;font-weight:700;margin-bottom:12px;">In an emergency</div>
+        <p style="font-size:13.5px;line-height:1.6;margin:0;color:#B9C7DF;">Call <strong style="color:#fff;">911</strong><br>Mental health crisis: <strong style="color:#fff;">988</strong></p>
+      </div>
+    </div>
+    <div style="border-top:1px solid #1E2A44;">
+      <div style="max-width:1120px;margin:0 auto;padding:14px 32px;font-size:12px;color:#6E80A2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>&copy; 2026 Innovation Collective &middot; Founding sponsor CareSource</span>
+        <span>A no-cost community health pilot</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1120,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { view: 'home', article: 0, topicFilter: 'All', search: '',
+            askUrgency: '', askAnon: false, askConsent: false, askUnderstand: false,
+            askQuestion: '', askTopic: '', askZip: '', askSubmitted: false, askError: '',
+            inboxSel: 0, vw: (typeof window!=='undefined'?window.innerWidth:1120) };
+
+  componentDidMount(){ this._r=()=>this.setState({vw:window.innerWidth}); window.addEventListener('resize',this._r); this.setState({vw:window.innerWidth}); }
+  componentWillUnmount(){ if(this._r) window.removeEventListener('resize',this._r); }
+
+  go(view){ this.setState({ view }); if(typeof window!=='undefined'){ try{ window.scrollTo(0,0);}catch(e){} } }
+
+  ARTICLES(){ return [
+    { topic:'Diabetes', title:'Why does my blood sugar spike in the morning?', excerpt:'A reader asks why their fasting numbers are highest before breakfast. The short answer: it is more common than you think, and there are practical steps that help.',
+      expert:'Dr. Jane Smith, MD', org:'Heritage Health', paper:'Lewiston Tribune', date:'June 14, 2026', market:'Lewiston', reads:'4,210',
+      question:'Every morning my blood sugar is high even though I haven\u2019t eaten anything since dinner. Why does this happen and is it dangerous?',
+      short:'Morning blood sugar highs are usually the \u201cdawn effect\u201d \u2014 hormones that rise overnight. It is common and manageable, but persistent highs are worth a conversation with your provider.',
+      next:['Check your sugar at bedtime and again on waking for a week, and write both numbers down.','Avoid large, carb-heavy snacks late at night.','Take a 10\u201315 minute walk after dinner.','Bring your log to your next visit \u2014 it helps your provider far more than a single reading.'],
+      urgent:'Go to urgent care or call 911 if you have very high readings with vomiting, confusion, fruity-smelling breath, or trouble staying awake \u2014 these can signal a diabetic emergency.' },
+    { topic:'Mental Health', title:'Is it normal to feel anxious all the time?', excerpt:'Persistent worry that interferes with sleep, work, or relationships is worth paying attention to \u2014 and help is closer than many people realize.',
+      expert:'Dr. Marcus Bell, PsyD', org:'Boise Behavioral Health', paper:'Idaho Statesman', date:'June 14, 2026', market:'Boise', reads:'6,880',
+      question:'I feel anxious almost every day and I can\u2019t tell if it\u2019s just stress or something more. How do I know when to get help?',
+      short:'Everyday stress comes and goes. Anxiety worth addressing tends to stick around for weeks and gets in the way of sleep, work, or relationships. If that sounds familiar, it is reasonable to reach out \u2014 and it works.',
+      next:['Notice whether the worry is most days for two weeks or more.','Tell one person you trust \u2014 saying it out loud helps.','Ask your primary care provider; they handle this all the time.','Call or text 988 any time you need to talk to someone now.'],
+      urgent:'If you are having thoughts of harming yourself, call or text 988 right now, or go to your nearest emergency room. You deserve support immediately.' },
+    { topic:'Heart Health', title:'How can I lower my blood pressure without medication?', excerpt:'Lifestyle changes can make a real difference for many people \u2014 here is where a North Idaho cardiologist suggests starting.',
+      expert:'Dr. Priya Nair, MD', org:'Kootenai Health', paper:'Coeur d\u2019Alene Press', date:'June 7, 2026', market:'Coeur d\u2019Alene', reads:'5,140',
+      question:'My doctor said my blood pressure is a little high but didn\u2019t prescribe anything yet. What can I do on my own first?',
+      short:'For mildly elevated blood pressure, daily habits often move the needle: less salt, more movement, better sleep, and less alcohol. Many people lower their numbers meaningfully before any medication is needed.',
+      next:['Cut back on packaged and restaurant foods \u2014 most salt hides there.','Aim for a 30-minute walk most days.','Limit alcohol and prioritize sleep.','Track your pressure at home and share the trend with your provider.'],
+      urgent:'A reading at or above 180/120 with chest pain, vision changes, or trouble speaking is an emergency \u2014 call 911.' },
+    { topic:'Nutrition', title:'What should I eat to have more energy during the day?', excerpt:'A registered dietitian on why the answer is less about \u201cenergy foods\u201d and more about steady, simple meals.',
+      expert:'Sarah Klein, RD', org:'St. Luke\u2019s Nutrition Services', paper:'Idaho Statesman', date:'May 31, 2026', market:'Boise', reads:'3,620',
+      question:'I crash every afternoon. Are there foods that actually give you more energy?',
+      short:'Steady energy comes from steady blood sugar. Pairing protein and fiber, eating on a regular schedule, and staying hydrated does more than any single \u201cenergy food.\u201d',
+      next:['Add protein to breakfast \u2014 eggs, yogurt, or nut butter.','Pair carbs with protein or fiber at every meal.','Drink water before reaching for caffeine.','Notice if afternoon crashes follow skipped meals.'],
+      urgent:'Sudden, severe fatigue with chest pain, shortness of breath, or fainting is not a nutrition issue \u2014 seek care right away.' },
+    { topic:'Family Health', title:'When is a child\u2019s fever an emergency?', excerpt:'Most fevers are the body doing its job. A family medicine doctor explains the specific signs that mean it is time to be seen.',
+      expert:'Dr. Jane Smith, MD', org:'Heritage Health', paper:'Coeur d\u2019Alene Press', date:'May 24, 2026', market:'Coeur d\u2019Alene', reads:'7,950',
+      question:'My kids get fevers a lot and I never know when to worry versus wait it out. What are the real warning signs?',
+      short:'For most healthy children, fever itself is not dangerous \u2014 how your child looks and acts matters more than the number. But certain ages and symptoms always warrant a call.',
+      next:['Any fever in a baby under 3 months is an immediate call to your provider.','Watch behavior: a child who drinks, pees, and perks up between fevers is usually okay.','Offer fluids and rest; treat discomfort, not the number alone.','When unsure, call your clinic\u2019s nurse line \u2014 that is what it is for.'],
+      urgent:'Call 911 for trouble breathing, a stiff neck, a purple rash, a seizure, or a child who is hard to wake.' },
+    { topic:'Insurance and Access', title:'How do I find affordable care without insurance?', excerpt:'You have more options in Idaho than you might think \u2014 from sliding-scale clinics to Medicaid navigation.',
+      expert:'CareSource Care Team', org:'CareSource', paper:'Lewiston Tribune', date:'May 17, 2026', market:'Statewide', reads:'4,470',
+      question:'I lost my insurance and I\u2019ve been avoiding the doctor because of cost. Where can I actually go?',
+      short:'Idaho has community health centers that charge based on what you can afford, plus help signing up for Medicaid. Cost should not be the reason you skip care \u2014 here is where to start.',
+      next:['Look for a Federally Qualified Health Center (FQHC) near you \u2014 they use sliding-scale fees.','Ask any clinic about financial assistance before your visit.','Check if you qualify for Idaho Medicaid \u2014 navigators can help for free.','Use the Find Resources page here to search by your ZIP code.'],
+      urgent:'Never delay emergency care over cost. Emergency rooms must treat you regardless of ability to pay.' } ];
+  }
+
+  TOPICS(){ return ['Diabetes','Heart Health','Mental Health','Nutrition','Recovery','Family Health','Aging','Preventive Care','Rural Health','Women\u2019s Health']; }
+  TOPIC_ICONS(){ return {'Diabetes':'\uD83E\uDE78','Heart Health':'\u2764\uFE0F','Mental Health':'\uD83E\uDDE0','Nutrition':'\uD83E\uDD66','Recovery':'\uD83C\uDF31','Family Health':'\uD83D\uDC6A','Aging':'\uD83E\uDDD3','Preventive Care':'\uD83D\uDEE1\uFE0F','Rural Health':'\uD83C\uDFDE\uFE0F','Women\u2019s Health':'\uD83C\uDF38'}; }
+
+  ASK_TOPICS(){ return ['General Health','Diabetes','Heart Health','Blood Pressure','Mental Health','Addiction and Recovery','Nutrition','Weight Loss','Children and Family Health','Pregnancy and Women\u2019s Health','Aging and Caregiving','Medication Questions','Dental Health','Vision','Transportation to Care','Insurance and Access','Other']; }
+
+  EXPERTS(){ return [
+    { name:'Dr. Jane Smith', cred:'MD, Family Medicine', org:'Heritage Health', market:'Lewiston', answered:8, bio:'A family physician who has practiced in the Lewiston\u2013Clarkston valley for over a decade, with a focus on diabetes and preventive care.', init:'JS', color:'#27406B' },
+    { name:'Dr. Marcus Bell', cred:'PsyD, Clinical Psychology', org:'Boise Behavioral Health', market:'Boise', answered:6, bio:'A clinical psychologist who works to make mental health care approachable and stigma-free for Idaho families.', init:'MB', color:'#5F8769' },
+    { name:'Dr. Priya Nair', cred:'MD, Cardiology', org:'Kootenai Health', market:'Coeur d\u2019Alene', answered:5, bio:'A cardiologist serving North Idaho, passionate about heart-disease prevention in rural communities.', init:'PN', color:'#8A5A2B' },
+    { name:'Sarah Klein', cred:'RD, Registered Dietitian', org:'St. Luke\u2019s Nutrition Services', market:'Boise', answered:4, bio:'A registered dietitian who believes good nutrition advice should be simple, affordable, and judgment-free.', init:'SK', color:'#7A3B52' } ];
+  }
+
+  RESOURCES(){ return [
+    { name:'Heritage Health', cat:'Community Health Center (FQHC)', city:'Coeur d\u2019Alene', phone:'(208) 620-5250', hours:'Mon\u2013Fri 8\u20135', cost:'Sliding scale', ins:'Medicaid, Medicare, uninsured', cs:true },
+    { name:'Dirne Community Health Center', cat:'Primary & Behavioral Health', city:'Coeur d\u2019Alene', phone:'(208) 664-2222', hours:'Mon\u2013Fri 8\u20135', cost:'Sliding scale', ins:'Most plans, uninsured', cs:false },
+    { name:'Idaho Crisis & Suicide Hotline', cat:'Crisis Line \u2014 24/7', city:'Statewide', phone:'Call or text 988', hours:'24 hours', cost:'Free', ins:'\u2014', cs:false },
+    { name:'The Idaho Foodbank', cat:'Food Assistance', city:'Statewide', phone:'(208) 336-9643', hours:'Varies by site', cost:'Free', ins:'\u2014', cs:false },
+    { name:'CareSource Member Support', cat:'Medicaid & Care Coordination', city:'Statewide', phone:'(833) 230-2099', hours:'Mon\u2013Fri 7\u20138', cost:'Free for members', ins:'CareSource Medicaid', cs:true },
+    { name:'Valley Vista Care', cat:'Recovery & Behavioral Health', city:'Lewiston', phone:'(208) 743-9543', hours:'Mon\u2013Fri 8\u20135', cost:'Sliding scale', ins:'Medicaid, most plans', cs:false } ];
+  }
+
+  INBOX(){ return [
+    { id:'Q-2061', date:'Jun 18', q:'Why does my blood sugar spike in the morning even when I don\u2019t eat?', cat:'Diabetes', zip:'83501', city:'Lewiston', anon:true, urgency:'No', status:'Candidate for Article', market:'Lewiston', expert:'Dr. Jane Smith' },
+    { id:'Q-2060', date:'Jun 18', q:'I think I\u2019m having a heart attack what do I do', cat:'Heart Health', zip:'83814', city:'Coeur d\u2019Alene', anon:true, urgency:'Yes', status:'Needs Emergency Disclaimer', market:'Coeur d\u2019Alene', expert:'\u2014' },
+    { id:'Q-2059', date:'Jun 17', q:'How do I find a therapist that takes Medicaid near Boise?', cat:'Mental Health', zip:'83702', city:'Boise', anon:false, urgency:'No', status:'Sent to CareSource', market:'Boise', expert:'\u2014' },
+    { id:'Q-2058', date:'Jun 17', q:'Is it safe to stop my blood pressure medication if I feel fine?', cat:'Medication Questions', zip:'83843', city:'Moscow', anon:true, urgency:'Not sure', status:'Assigned to Expert', market:'Moscow', expert:'Dr. Priya Nair' },
+    { id:'Q-2057', date:'Jun 16', q:'What foods help with low energy in the afternoon?', cat:'Nutrition', zip:'83704', city:'Boise', anon:true, urgency:'No', status:'Response Received', market:'Boise', expert:'Sarah Klein' },
+    { id:'Q-2056', date:'Jun 16', q:'My mom is getting forgetful, when should we be worried?', cat:'Aging and Caregiving', zip:'83864', city:'Sandpoint', anon:false, urgency:'Not sure', status:'New', market:'Sandpoint', expert:'\u2014' },
+    { id:'Q-2055', date:'Jun 15', q:'How can I get a ride to my dialysis appointments?', cat:'Transportation to Care', zip:'83301', city:'Twin Falls', anon:true, urgency:'No', status:'CareSource Review', market:'Twin Falls', expert:'\u2014' },
+    { id:'Q-2054', date:'Jun 15', q:'Affordable care without insurance?', cat:'Insurance and Access', zip:'83401', city:'Idaho Falls', anon:true, urgency:'No', status:'Published', market:'Statewide', expert:'CareSource Team' } ];
+  }
+
+  STATUS_COLOR(s){
+    const m={ 'New':['#2C6BB3','#E7F0FA'],'Needs Emergency Disclaimer':['#B23A3A','#FBEAE6'],'Candidate for Article':['#5F8769','#EAF1EA'],
+      'Sent to CareSource':['#8A5A2B','#F6ECDF'],'Assigned to Expert':['#6A4FA3','#EFEAF7'],'Response Received':['#2C6BB3','#E7F0FA'],
+      'CareSource Review':['#8A5A2B','#F6ECDF'],'Published':['#3C7A4E','#E6F2E9'] };
+    return m[s]||['#5C564B','#EEE7DA'];
+  }
+
+  navConf(label, view){
+    const active = this.state.view===view || (view==='answers' && this.state.view==='article');
+    return { label, go:()=>this.go(view),
+      bg: active?'#16243F':'transparent', color: active?'#fff':'#3C3933', bar: active?'#5F8769':'transparent' };
+  }
+
+  renderVals(){
+    const v=this.state.view;
+    const articles=this.ARTICLES();
+    const icons=this.TOPIC_ICONS();
+    const d=new Date(2026,5,19);
+    const today=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    const m=(this.state.vw||1120)<760;     // phone
+    const nr=(this.state.vw||1120)<1000;   // narrow / tablet
+    return {
+      view:v, today,
+      mob:m,
+      heroCols:m?'1fr':'1.5fr 1fr',
+      heroH1:m?'33px':'50px',
+      heroPad:m?'28px 20px 28px':'40px 32px 36px',
+      padX:m?'20px':'32px',
+      logoSize:m?'25px':'34px',
+      topbarLabel:m?'none':'inline',
+      col3:m?'1fr':'repeat(3,1fr)',
+      col2:m?'1fr':'repeat(2,1fr)',
+      topicCols:m?'repeat(2,1fr)':'repeat(5,1fr)',
+      ctaPad:m?'34px 22px':'48px 44px',
+      ctaH1:m?'26px':'34px',
+      artH1:m?'29px':'40px',
+      askCols:m?'1fr':'1fr 300px',
+      asidePos:m?'static':'sticky',
+      resSearchCols:m?'1fr':'1fr 1fr 1fr auto',
+      partnerCols:nr?'1fr':'repeat(3,1fr)',
+      aboutCols:m?'1fr':'1fr 1fr',
+      adminStatCols:m?'repeat(2,1fr)':'repeat(6,1fr)',
+      adminMainCols:nr?'1fr':'1.4fr 1fr',
+      footerCols:m?'1fr':'2fr 1fr 1fr',
+      sectionH2:m?'24px':'28px',
+      isHome:v==='home',
+      goHome:()=>this.go('home'), goAsk:()=>this.go('ask'), goAnswers:()=>this.go('answers'),
+      goResources:()=>this.go('resources'), goExperts:()=>this.go('experts'), goAdmin:()=>this.go('admin'),
+      navItems:[ this.navConf('Read Answers','answers'), this.navConf('Ask a Question','ask'),
+        this.navConf('Find Resources','resources'), this.navConf('Meet the Experts','experts'),
+        this.navConf('For Partners','partners'), this.navConf('About','about') ],
+      partners:['Innovation Collective','CareSource','Heritage Health','Coeur d\u2019Alene Press','Lewiston Tribune','Idaho Statesman'],
+      steps:[ {n:'1',title:'You ask a health question',body:'Submit anonymously in two minutes \u2014 no account, no cost, no judgment.'},
+        {n:'2',title:'A local expert answers',body:'Idaho doctors, nurses, and clinicians write a clear, plain-language answer.'},
+        {n:'3',title:'It\u2019s published for everyone',body:'Answers run online and in your community newspaper, where neighbors can learn too.'} ],
+      featured:{ topic:articles[0].topic, title:articles[0].title, excerpt:articles[0].excerpt, expert:articles[0].expert, paper:articles[0].paper, date:articles[0].date },
+      openFeatured:()=>{ this.setState({article:0}); this.go('article'); },
+      topicCards: this.TOPICS().map(name=>({ name, icon:icons[name]||'\uD83E\uDE7A', go:()=>{ this.setState({topicFilter:name}); this.go('answers'); } })),
+
+      // ===== ANSWERS =====
+      isAnswers:v==='answers',
+      topicFilterList:['All',...this.TOPICS()].map(t=>({ label:t, active:this.state.topicFilter===t,
+        bg:this.state.topicFilter===t?'#16243F':'transparent', color:this.state.topicFilter===t?'#fff':'#3C3933',
+        bd:this.state.topicFilter===t?'#16243F':'#D8CFBD', click:()=>this.setState({topicFilter:t}) })),
+      topicFilter:this.state.topicFilter,
+      search:this.state.search,
+      onSearch:(e)=>this.setState({search:e.target.value}),
+      filteredArticles: articles.map((a,i)=>({...a,i})).filter(a=>{
+        const okT=this.state.topicFilter==='All'||a.topic===this.state.topicFilter;
+        const s=(this.state.search||'').toLowerCase();
+        const okS=!s||a.title.toLowerCase().includes(s)||a.topic.toLowerCase().includes(s)||a.question.toLowerCase().includes(s);
+        return okT&&okS;
+      }).map(a=>({ ...a, open:()=>{ this.setState({article:a.i}); this.go('article'); } })),
+      answersCount: articles.length,
+
+      // ===== ARTICLE =====
+      isArticle:v==='article',
+      A: (()=>{ const a=articles[this.state.article]||articles[0]; return {...a,
+        nextList:a.next.map((t,i)=>({t,n:i+1})),
+        related: articles.map((x,i)=>({...x,i})).filter((x,i)=>i!==this.state.article).slice(0,2)
+          .map(x=>({...x, open:()=>{ this.setState({article:x.i}); this.go('article'); } })) }; })(),
+
+      // ===== RESOURCES =====
+      isResources:v==='resources',
+      resources:this.RESOURCES(),
+      resourceCats:['Primary care','Behavioral health','Recovery services','Crisis lines','Food assistance','Transportation','Medicaid support','CareSource resources'],
+
+      // ===== EXPERTS =====
+      isExperts:v==='experts',
+      experts:this.EXPERTS().map(e=>({ ...e, go:()=>{ this.setState({topicFilter:'All'}); this.go('answers'); } })),
+
+      // ===== PARTNERS / ABOUT =====
+      isPartners:v==='partners',
+      isAbout:v==='about',
+      partnerTiles:[
+        {tag:'For Newspapers',title:'Publish a trusted weekly column with almost no lift.',points:['A finished column delivered every week','Print-ready and web-ready versions','Artwork, pull quotes, and a QR code included','No-cost pilot participation'],cta:'Become a newspaper partner',color:'#27406B'},
+        {tag:'For Healthcare Providers',title:'Answer a question. Build trust across your community.',points:['Answer only the questions you choose','Clear attribution to you and your clinic','Attach local resources residents can use','A simple workflow \u2014 no heavy admin'],cta:'Join the expert network',color:'#5F8769'},
+        {tag:'For Sponsors',title:'Support health literacy where Idahoans already look.',points:['Reach residents through trusted newspapers','Connect people to real local resources','Receive engagement and market reporting','Build visibility as a community partner'],cta:'Become a sponsor partner',color:'#8A5A2B'} ],
+
+      // ===== ADMIN =====
+      isAdmin:v==='admin',
+      aboutRoles:[ {who:'Residents',does:'Ask questions anonymously and for free.',color:'#2C6BB3'},
+        {who:'Clinicians',does:'Answer in plain, trustworthy language.',color:'#5F8769'},
+        {who:'Newspapers',does:'Publish the column for their readers.',color:'#8A5A2B'},
+        {who:'CareSource',does:'Founding sponsor and resource partner.',color:'#6A4FA3'} ],
+      inbox:this.INBOX().map((r,i)=>({ ...r, statusBg:this.STATUS_COLOR(r.status)[1], statusFg:this.STATUS_COLOR(r.status)[0],
+        rowBg:i===this.state.inboxSel?'#F4F8FE':'#fff', rowBar:i===this.state.inboxSel?'#2C6BB3':'transparent',
+        pick:()=>this.setState({inboxSel:i}) })),
+      inboxSel: (()=>{ const r=this.INBOX()[this.state.inboxSel]||this.INBOX()[0]; return {...r, statusBg:this.STATUS_COLOR(r.status)[1], statusFg:this.STATUS_COLOR(r.status)[0]}; })(),
+      inboxSelUrgentFlag: (()=>{ const r=this.INBOX()[this.state.inboxSel]||this.INBOX()[0]; return r.urgency==='Yes'; })(),
+      adminStats:[ {label:'New questions',n:'12',c:'#2C6BB3'},{label:'Awaiting triage',n:'5',c:'#B23A3A'},{label:'With CareSource',n:'7',c:'#8A5A2B'},{label:'Assigned to experts',n:'9',c:'#6A4FA3'},{label:'Awaiting approval',n:'4',c:'#5F8769'},{label:'Published this month',n:'18',c:'#3C7A4E'} ],
+      adminQueue:['New','Needs Triage','Candidate for Article','Sent to CareSource','Assigned to Expert','Response Received','CareSource Review','Approved','Scheduled','Published'],
+
+      // ===== ASK =====
+      isAsk:v==='ask' && !this.state.askSubmitted,
+      isConfirm:v==='ask' && this.state.askSubmitted,
+      askTopics:this.ASK_TOPICS(),
+      askUrgency:this.state.askUrgency,
+      setUrgency:(u)=>this.setState({askUrgency:u}),
+      askUrgent:this.state.askUrgency==='Yes',
+      urgencyOptions:['No','I\u2019m not sure','Yes'].map(u=>{ const a=this.state.askUrgency===u;
+        return { label:u, click:()=>this.setState({askUrgency:u}),
+          bg:a?'#16243F':'#fff', bd:a?'#16243F':'#D8CFBD', color:a?'#fff':'#3C3933' }; }),
+      askAnon:this.state.askAnon,
+      anonBd:this.state.askAnon?'#2C6BB3':'#D8CFBD', anonBg:this.state.askAnon?'#2C6BB3':'#fff', anonCheck:this.state.askAnon?'\u2713':'',
+      undBd:this.state.askUnderstand?'#2C6BB3':'#C9C0AE', undBg:this.state.askUnderstand?'#2C6BB3':'#fff', undCheck:this.state.askUnderstand?'\u2713':'',
+      conBd:this.state.askConsent?'#2C6BB3':'#C9C0AE', conBg:this.state.askConsent?'#2C6BB3':'#fff', conCheck:this.state.askConsent?'\u2713':'',
+      askErrorShow:!!this.state.askError,
+      toggleAnon:()=>this.setState(s=>({askAnon:!s.askAnon})),
+      askConsent:this.state.askConsent,
+      toggleConsent:()=>this.setState(s=>({askConsent:!s.askConsent})),
+      askUnderstand:this.state.askUnderstand,
+      toggleUnderstand:()=>this.setState(s=>({askUnderstand:!s.askUnderstand})),
+      onAskQ:(e)=>this.setState({askQuestion:e.target.value,askError:''}),
+      onAskTopic:(e)=>this.setState({askTopic:e.target.value}),
+      onAskZip:(e)=>this.setState({askZip:e.target.value}),
+      askError:this.state.askError,
+      submitAsk:()=>{
+        if(!(this.state.askQuestion||'').trim()){ this.setState({askError:'Please enter your question.'}); return; }
+        if(!this.state.askUnderstand||!this.state.askConsent){ this.setState({askError:'Please check both boxes to continue.'}); return; }
+        this.setState({askSubmitted:true}); try{window.scrollTo(0,0);}catch(e){}
+      },
+      resetAsk:()=>this.setState({askSubmitted:false,askQuestion:'',askTopic:'',askZip:'',askUrgency:'',askAnon:false,askConsent:false,askUnderstand:false}),
+    };
+  }
+}
+</script>
+</body>
+</html>

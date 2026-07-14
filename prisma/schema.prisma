@@ -1,0 +1,166 @@
+// Idaho Health Answers — data model
+// PostgreSQL (production on Vercel + Neon/Supabase; local dev via Docker or a
+// free Neon branch — see README).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// A resident's submitted health question (the intake record).
+model Question {
+  id            String   @id @default(cuid())
+  text          String
+  category      String?
+  zip           String?
+  city          String?
+  market        String?
+  anonymous     Boolean  @default(true)
+  contactName   String?
+  contactEmail  String?
+  contactPhone  String?
+  urgency       String   @default("No") // No | Not sure | Yes
+  status        String   @default("New") // workflow status (see lib/workflow.ts)
+  assignedExpert String?
+  notes         String?
+  consent       Boolean  @default(false)
+  understood    Boolean  @default(false)
+  sourceChannel String   @default("web")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  article   Article? @relation(fields: [articleId], references: [id])
+  articleId String?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// A published (or draft) answer article — the syndicated content unit.
+model Article {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  topic           String
+  title           String
+  question        String
+  shortAnswer     String
+  nextSteps       String   // JSON string[]
+  urgentCare      String
+  sponsorNote     String   // "resources & next steps" note (sponsor-agnostic)
+  expertName      String
+  expertCredentials String?
+  org             String
+  market          String
+  paperName       String
+  initials        String
+  color           String
+  status          String   @default("published") // draft | scheduled | published
+  helpful         Int      @default(0)
+  reads           Int      @default(0)
+  publishedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  questions  Question[]
+  deliveries Delivery[]
+
+  @@index([status])
+  @@index([publishedAt])
+}
+
+/// A participating clinician.
+model Expert {
+  id          String  @id @default(cuid())
+  name        String
+  credentials String
+  org         String
+  market      String
+  bio         String
+  initials    String
+  color       String
+  answered    Int     @default(0)
+  createdAt   DateTime @default(now())
+}
+
+/// A participating community health clinic.
+model Clinic {
+  id        String  @id @default(cuid())
+  name      String
+  city      String
+  services  String
+  anchor    Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// A local resource in the community resource directory.
+model Resource {
+  id         String  @id @default(cuid())
+  name       String
+  category   String
+  city       String
+  phone      String
+  cost       String
+  sponsored  Boolean @default(false)
+  createdAt  DateTime @default(now())
+}
+
+/// A newspaper partner that receives auto-syndicated content.
+model NewspaperPartner {
+  id            String   @id @default(cuid())
+  name          String
+  market        String
+  logo          String?
+  contactName   String?
+  contactEmail  String?
+  deliveryEmail String?  // where the weekly package auto-sends
+  webhookUrl    String?  // optional push endpoint (JSON POST on publish)
+  feedToken     String   @unique @default(cuid()) // personalized feed URL token
+  circulation   String?
+  cadence       String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  deliveries Delivery[]
+
+  @@index([active])
+}
+
+/// An inbound partnership request (newspaper or clinic/doctor).
+model PartnerRequest {
+  id        String   @id @default(cuid())
+  kind      String   // newspaper | clinic
+  orgName   String
+  contact   String
+  email     String
+  phone     String?
+  market    String?
+  role      String?
+  details   String   // JSON of the full form payload
+  status    String   @default("new") // new | contacted | approved | declined
+  createdAt DateTime @default(now())
+
+  @@index([kind])
+  @@index([status])
+}
+
+/// One record of an article being pushed to one newspaper partner.
+model Delivery {
+  id        String   @id @default(cuid())
+  channel   String   // email | webhook | feed
+  status    String   @default("pending") // pending | sent | failed | skipped
+  detail    String?
+  createdAt DateTime @default(now())
+
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId String
+  partner   NewspaperPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  partnerId String
+
+  @@index([articleId])
+  @@index([partnerId])
+}
